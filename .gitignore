@@ -1,0 +1,10 @@
+# downloaded datasets (re-downloaded automatically by the notebooks)
+data/
+
+# private notes
+notes/
+
+# archives and notebook checkpoints
+*.zip
+.ipynb_checkpoints/
+__pycache__/
