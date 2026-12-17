@@ -88,19 +88,21 @@ Results are summarised with the accuracy matrix `R[i][j]` (accuracy on task *j* 
 
 | Method | Class-IL | Task-IL |
 |---|---|---|
-| Fine-tuning | TODO | TODO |
-| EWC (λ = 10⁶) | TODO | TODO |
-| LwF (α = 10) | TODO | TODO |
-| Replay (100 per task) | TODO | TODO |
-| Replay (500 per task) | TODO | TODO |
-| Joint training (class-IL upper bound) | ~40 | |
+| Fine-tuning | 5.6 ± 0.1 | 14.6 ± 0.8 |
+| EWC (λ = 10⁶) | 5.5 ± 0.3 | 21.4 ± 3.5 |
+| LwF (α = 10) | 6.7 ± 0.1 | 49.1 ± 1.6 |
+| Replay (100 per task) | 9.3 ± 0.8 | 40.4 ± 1.6 |
+| Replay (500 per task) | **16.7 ± 1.1** | **52.2 ± 1.9** |
+| Joint training (class-IL upper bound) | 40.7 | |
 
-All methods trained with gradient clipping (max norm 1.0), 5 epochs per task.
+All methods trained with gradient clipping (max norm 1.0), 5 epochs per task. Chance level is 1% for class-IL and 10% for task-IL. λ and α were picked with a single-seed sweep, which turned out to be noisy (EWC task-IL ranged from 17% to 28% across λ = 10⁵–10⁷ in a re-run), so EWC may be under-tuned.
 
 ![Split CIFAR-100 methods](results/cifar100_methods_comparison_clip.png)
 
 **Findings**
-- **A debugging story.** Without gradient clipping, replay looked no better than fine-tuning (~3% class-IL) with very large error bars. The accuracy matrix showed why: in some runs the model *collapsed*, scoring at chance even on the task it had just learned. The loss spike at the start of each new task was destroying the network. With gradient clipping the collapse disappeared and replay's class-IL accuracy rose about five-fold, while EWC barely changed.
+- The Split MNIST picture holds on a much harder benchmark: replay is the only method clearly above fine-tuning in class-IL, and more memory helps (9.3% → 16.7%). In task-IL, LwF (49.1%) beats replay with 100 images (40.4%), the opposite ranking to EWC vs. LwF on MNIST.
+- Everything is far below the joint upper bound (40.7%), which is itself low for a small CNN without data augmentation.
+- **A debugging story** (from exploratory runs, not part of the final notebook). Without gradient clipping, replay looked no better than fine-tuning (~3% class-IL) with very large error bars. The accuracy matrix showed why: in some runs the model *collapsed*, scoring at chance even on the task it had just learned. The loss spike at the start of each new task was destroying the network. With gradient clipping the collapse disappeared and replay's class-IL accuracy rose about five-fold, while EWC barely changed.
 - The lesson: a low average can mean a weak method *or* broken training. Only the full accuracy matrix tells them apart.
 
 ---
